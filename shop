@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bakery Shop</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+    }
+    button {
+      padding: 10px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    .cart {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>My Bakery Shop</h1>
+
+<!-- PRODUCTS -->
+<button onclick="addToCart('price_1BROWNIE')">
+1 Brownie (£1.45)
+</button>
+
+<button onclick="addToCart('price_4PACK')">
+4 Brownies (£5)
+</button>
+
+<!-- CART -->
+<div class="cart">
+  <h3>Cart</h3>
+  <pre id="cartDisplay">Empty</pre>
+</div>
+
+<button onclick="checkout()">Checkout</button>
+
+<script>
+let cart = [];
+
+// Add item
+function addToCart(priceId) {
+  let item = cart.find(i => i.price === priceId);
+
+  if (item) {
+    item.quantity++;
+  } else {
+    cart.push({ price: priceId, quantity: 1 });
+  }
+
+  updateCart();
+}
+
+// Show cart
+function updateCart() {
+  document.getElementById("cartDisplay").textContent =
+    JSON.stringify(cart, null, 2);
+}
+
+// Checkout
+async function checkout() {
+  if (cart.length === 0) {
+    alert("Cart is empty!");
+    return;
+  }
+
+  const res = await fetch("/api/checkout", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ items: cart })
+  });
+
+  const data = await res.json();
+
+  if (data.url) {
+    window.location.href = data.url;
+  } else {
+    alert("Checkout failed");
+  }
+}
+</script>
+
+</body>
+</html>
